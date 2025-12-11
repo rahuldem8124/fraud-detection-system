@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.env
+
+# Node.js (for web-frontend)
+node_modules/
+dist/
+build/
+
+# Mobile (Flutter/React Native generated files)
+.dart_tool/
+.idea/
+
+# Data (avoid uploading huge datasets)
+data/
+*.csv
+*.zip
