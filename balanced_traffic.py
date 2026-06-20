@@ -59,21 +59,27 @@ def start_simulation():
                 latency = (time.time() - start_time) * 1000
                 
                 if response.status_code == 200:
-                    data = response.json()
-                    is_detected = data['prediction']['isFraud']
-                    prob = data['prediction']['probability']
-                    
-                    # Formatting the output
-                    status_icon = "🔴 DETECTED" if is_detected else "🟢 CLEAN"
-                    
-                    # Check if we expected fraud but it wasn't caught (Model Miss)
-                    if is_fraud_scenario and not is_detected:
-                        status_icon = "❌ MISSED (False Negative)"
-                    # Check if we sent safe but it was flagged (False Positive)
-                    elif not is_fraud_scenario and is_detected:
-                        status_icon = "⁉️  FALSE ALARM"
+                    try:
+                        # Attempt to parse JSON. If it fails, it means the React toggle is OFF.
+                        data = response.json()
+                        is_detected = data['prediction']['isFraud']
+                        prob = data['prediction']['probability']
+                        
+                        # Formatting the output
+                        status_icon = "🔴 DETECTED" if is_detected else "🟢 CLEAN"
+                        
+                        # Check if we expected fraud but it wasn't caught (Model Miss)
+                        if is_fraud_scenario and not is_detected:
+                            status_icon = "❌ MISSED (False Negative)"
+                        # Check if we sent safe but it was flagged (False Positive)
+                        elif not is_fraud_scenario and is_detected:
+                            status_icon = "⁉️  FALSE ALARM"
 
-                    print(f"{status_icon} | Risk: {prob*100:5.1f}% | Latency: {latency:.0f}ms")
+                        print(f"{status_icon} | Risk: {prob*100:5.1f}% | Latency: {latency:.0f}ms")
+                    
+                    except requests.exceptions.JSONDecodeError:
+                        # Catches the plain text message from Node.js when traffic is dropped
+                        print(f"⏸️  Simulation Paused: {response.text.strip()} (Toggle ONLINE in Dashboard)")
                 else:
                     print(f"❌ Server Error: {response.status_code}")
                     
